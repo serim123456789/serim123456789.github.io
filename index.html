@@ -1,4 +1,293 @@
-<html>
-<head><title>아이디어 웹 제작하기</title></head>
-<body>AlSW 교실123</body>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서림의 홈 · My Home</title>
+<meta name="description" content="나를 소개하고, 소중한 관계와 디데이를 기록하고, 일정과 체크리스트를 달력으로 관리하는 개인 홈페이지.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="#main"><span class="brand__mark">🏡</span> <span id="brandName">My Home</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#home">소개</a>
+      <a href="#dday">디데이</a>
+      <a href="#people">관계</a>
+      <a href="#plan">일정</a>
+      <a href="#sync">연동</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="btn btn--primary btn--sm" data-open="event">＋ 일정</button>
+      <button class="icon-btn" id="themeToggle" title="화면 모드 전환" aria-label="화면 모드 전환">◐</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ───────── 소개 ───────── -->
+  <section id="home" class="wrap hero">
+    <div class="hero__photo">
+      <div class="avatar avatar--xl" id="profilePhoto" data-empty="사진">
+        <span class="avatar__fallback"></span>
+      </div>
+      <label class="photo-pick">
+        <input type="file" accept="image/*" id="profilePhotoInput" hidden>
+        <span>사진 바꾸기</span>
+      </label>
+    </div>
+
+    <div class="hero__text">
+      <p class="hero__eyebrow" id="profileGreeting">안녕하세요 👋</p>
+      <h1 class="hero__name" id="profileName">이름을 입력해 주세요</h1>
+      <p class="hero__tagline" id="profileTagline">한 줄 소개를 적어보세요</p>
+      <p class="hero__bio" id="profileBio"></p>
+      <ul class="chips" id="profileLinks"></ul>
+      <div class="hero__actions">
+        <button class="btn" data-open="profile">✏️ 내 소개 편집</button>
+        <a class="btn btn--ghost" href="#plan">오늘 할 일 보기 →</a>
+      </div>
+    </div>
+
+    <aside class="today-card" aria-labelledby="todayHead">
+      <h2 class="today-card__head" id="todayHead">오늘</h2>
+      <p class="today-card__date" id="todayDate"></p>
+      <div class="ring" id="todayRing" style="--pct:0">
+        <span class="ring__label"><b id="todayPct">0</b><small>%</small></span>
+      </div>
+      <p class="today-card__sum" id="todaySummary">오늘 등록된 일정이 없어요.</p>
+      <p class="today-card__next" id="nextUp"></p>
+    </aside>
+  </section>
+
+  <!-- ───────── 디데이 ───────── -->
+  <section id="dday" class="wrap section">
+    <div class="section__head">
+      <h2>디데이 <span class="section__sub">소중한 날까지 남은 시간</span></h2>
+      <button class="btn btn--sm" data-open="dday">＋ 디데이 추가</button>
+    </div>
+    <ul class="dday-grid" id="ddayList"></ul>
+    <p class="empty" id="ddayEmpty" hidden>아직 디데이가 없어요. <button class="link" data-open="dday">첫 디데이를 추가해 보세요</button>.</p>
+  </section>
+
+  <!-- ───────── 관계 ───────── -->
+  <section id="people" class="wrap section">
+    <div class="section__head">
+      <h2>나의 관계 <span class="section__sub">함께한 사람들, 그리고 함께한 날들</span></h2>
+      <button class="btn btn--sm" data-open="relation">＋ 인물 추가</button>
+    </div>
+    <ul class="people-grid" id="peopleList"></ul>
+    <p class="empty" id="peopleEmpty" hidden>소중한 사람을 추가하면 함께한 날수가 자동으로 계산돼요.</p>
+  </section>
+
+  <!-- ───────── 일정 + 체크리스트 ───────── -->
+  <section id="plan" class="wrap section">
+    <div class="section__head">
+      <h2>달력 &amp; 체크리스트 <span class="section__sub">일정을 넣으면 달력과 체크리스트가 함께 움직여요</span></h2>
+      <button class="btn btn--sm btn--primary" data-open="event">＋ 일정 추가</button>
+    </div>
+
+    <div class="plan">
+      <!-- 달력 -->
+      <div class="card calendar">
+        <div class="calendar__bar">
+          <button class="icon-btn" id="calPrev" aria-label="이전 달">‹</button>
+          <h3 class="calendar__title" id="calTitle" aria-live="polite"></h3>
+          <button class="icon-btn" id="calNext" aria-label="다음 달">›</button>
+          <button class="btn btn--xs" id="calToday">오늘</button>
+        </div>
+        <div class="calendar__dow" aria-hidden="true">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+        </div>
+        <div class="calendar__grid" id="calGrid" role="group" aria-label="월간 달력"></div>
+        <p class="calendar__legend">
+          <span class="lg lg--약속">약속</span><span class="lg lg--기념일">기념일</span>
+          <span class="lg lg--할일">할일</span><span class="lg lg--공부">공부·일</span><span class="lg lg--건강">건강</span>
+        </p>
+      </div>
+
+      <!-- 체크리스트 -->
+      <div class="card checklist">
+        <div class="checklist__head">
+          <h3 id="clTitle">오늘의 체크리스트</h3>
+          <div class="seg" role="tablist" aria-label="체크리스트 범위">
+            <button role="tab" class="seg__btn is-on" data-scope="day">선택일</button>
+            <button role="tab" class="seg__btn" data-scope="week">이번 주</button>
+            <button role="tab" class="seg__btn" data-scope="upcoming">예정</button>
+            <button role="tab" class="seg__btn" data-scope="all">전체</button>
+          </div>
+        </div>
+
+        <div class="bar" aria-hidden="true"><i id="clBar" style="width:0%"></i></div>
+        <p class="checklist__meta" id="clMeta">0개 중 0개 완료</p>
+
+        <ul class="todo" id="todoList"></ul>
+        <p class="empty" id="todoEmpty" hidden>이 기간에는 일정이 없어요. 여유로운 날이네요 🌿</p>
+
+        <form class="quick" id="quickAdd">
+          <input type="text" id="quickText" placeholder="빠른 추가: 할 일을 적고 Enter" aria-label="빠른 일정 추가" maxlength="80">
+          <button class="btn btn--sm btn--primary" type="submit">추가</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 연동 ───────── -->
+  <section id="sync" class="wrap section">
+    <div class="section__head">
+      <h2>달력 연동 <span class="section__sub">내 일정을 실제 캘린더 앱으로</span></h2>
+    </div>
+
+    <div class="sync-grid">
+      <article class="card sync-card">
+        <h3>📤 캘린더 파일 내보내기</h3>
+        <p>일정과 디데이를 <code>.ics</code> 표준 파일로 저장합니다. Google·Apple·Outlook 캘린더에서 그대로 가져올 수 있어요. 디데이는 매년 반복 일정으로 들어갑니다.</p>
+        <div class="row">
+          <button class="btn btn--primary btn--sm" id="icsAll">전체 내보내기</button>
+          <button class="btn btn--sm" id="icsMonth">이번 달만</button>
+        </div>
+        <ol class="steps">
+          <li>Google 캘린더 → 설정 → <b>가져오기/내보내기</b></li>
+          <li>내려받은 <code>my-home.ics</code> 선택</li>
+          <li>추가할 캘린더 고르고 <b>가져오기</b></li>
+        </ol>
+      </article>
+
+      <article class="card sync-card">
+        <h3>🔗 한 건씩 바로 등록</h3>
+        <p>체크리스트의 각 일정에 있는 <b>📅</b> 버튼을 누르면 Google 캘린더 등록 창이 새 탭에서 바로 열립니다. 확인만 누르면 등록 완료예요.</p>
+        <div class="row">
+          <button class="btn btn--sm" id="gcalOpen">Google 캘린더 열기</button>
+        </div>
+        <p class="note">달력의 날짜를 누르면 그 날 일정만 체크리스트에 모여요. 일정을 추가·완료하면 달력의 표시도 자동으로 바뀝니다.</p>
+      </article>
+
+      <article class="card sync-card">
+        <h3>💾 내 데이터</h3>
+        <p>모든 기록은 이 브라우저에만 저장됩니다(서버 없음). 기기를 바꿀 땐 백업 파일을 옮겨 주세요.</p>
+        <div class="row">
+          <button class="btn btn--sm" id="expJson">백업 내보내기</button>
+          <label class="btn btn--sm">백업 불러오기<input type="file" accept="application/json" id="impJson" hidden></label>
+          <button class="btn btn--sm btn--danger" id="resetAll">전체 초기화</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p id="footName">My Home</p>
+    <p class="footer__note">GitHub Pages로 만든 나의 작은 홈 · 사진과 기록은 내 브라우저에만 저장돼요</p>
+  </div>
+</footer>
+
+<!-- ───────── 다이얼로그 ───────── -->
+
+<dialog class="dlg" id="dlg-profile">
+  <form method="dialog" class="dlg__form" id="form-profile">
+    <h3 class="dlg__title">내 소개</h3>
+    <label>이름 <input name="name" maxlength="20" placeholder="예: 서림" required></label>
+    <label>한 줄 소개 <input name="tagline" maxlength="60" placeholder="예: 기록하는 걸 좋아하는 고2"></label>
+    <label>자기소개 <textarea name="bio" rows="4" maxlength="400" placeholder="좋아하는 것, 요즘 하는 일, 앞으로의 목표…"></textarea></label>
+    <div class="grid2">
+      <label>인스타그램 <input name="insta" placeholder="@아이디 또는 링크"></label>
+      <label>이메일 <input name="email" type="email" placeholder="me@example.com"></label>
+    </div>
+    <label>웹사이트·블로그 <input name="site" placeholder="https://"></label>
+    <menu class="dlg__menu">
+      <button class="btn" value="cancel" formnovalidate>취소</button>
+      <button class="btn btn--primary" value="save">저장</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-relation">
+  <form method="dialog" class="dlg__form" id="form-relation">
+    <h3 class="dlg__title">인물 추가</h3>
+    <div class="pick-row">
+      <div class="avatar avatar--md" id="relPreview" data-empty="사진"><span class="avatar__fallback"></span></div>
+      <label class="photo-pick"><input type="file" accept="image/*" id="relPhotoInput" hidden><span>사진 선택</span></label>
+    </div>
+    <div class="grid2">
+      <label>이름 <input name="name" maxlength="20" required placeholder="예: 엄마"></label>
+      <label>관계 <input name="relation" maxlength="20" list="relOptions" placeholder="예: 가족"></label>
+    </div>
+    <datalist id="relOptions">
+      <option>가족</option><option>친구</option><option>연인</option><option>단짝</option>
+      <option>선생님</option><option>동료</option><option>반려동물</option>
+    </datalist>
+    <div class="grid2">
+      <label>처음 만난 날 <input name="since" type="date"></label>
+      <label>기념일 이름 <input name="sinceLabel" maxlength="14" placeholder="예: 함께한 날"></label>
+    </div>
+    <label>한 줄 메모 <input name="memo" maxlength="80" placeholder="예: 언제나 내 편"></label>
+    <input type="hidden" name="id"><input type="hidden" name="photo">
+    <menu class="dlg__menu">
+      <button class="btn btn--danger" value="delete" formnovalidate hidden data-role="del">삭제</button>
+      <span class="spacer"></span>
+      <button class="btn" value="cancel" formnovalidate>취소</button>
+      <button class="btn btn--primary" value="save">저장</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-dday">
+  <form method="dialog" class="dlg__form" id="form-dday">
+    <h3 class="dlg__title">디데이</h3>
+    <div class="grid2">
+      <label>이모지 <input name="emoji" maxlength="2" placeholder="🎯"></label>
+      <label>제목 <input name="title" maxlength="24" required placeholder="예: 기말고사"></label>
+    </div>
+    <label>날짜 <input name="date" type="date" required></label>
+    <label class="check"><input type="checkbox" name="yearly"> 매년 반복되는 날이에요 (생일·기념일)</label>
+    <input type="hidden" name="id">
+    <menu class="dlg__menu">
+      <button class="btn btn--danger" value="delete" formnovalidate hidden data-role="del">삭제</button>
+      <span class="spacer"></span>
+      <button class="btn" value="cancel" formnovalidate>취소</button>
+      <button class="btn btn--primary" value="save">저장</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-event">
+  <form method="dialog" class="dlg__form" id="form-event">
+    <h3 class="dlg__title">일정</h3>
+    <label>할 일 / 일정 <input name="title" maxlength="60" required placeholder="예: 수학 숙제 3장"></label>
+    <div class="grid2">
+      <label>날짜 <input name="date" type="date" required></label>
+      <label>시간 <span class="hint">(비우면 하루 종일)</span> <input name="time" type="time"></label>
+    </div>
+    <div class="grid2">
+      <label>분류
+        <select name="cat">
+          <option value="할일">할일</option><option value="약속">약속</option>
+          <option value="공부">공부·일</option><option value="기념일">기념일</option>
+          <option value="건강">건강</option>
+        </select>
+      </label>
+      <label>장소 <input name="place" maxlength="40" placeholder="예: 학교 도서관"></label>
+    </div>
+    <label>메모 <textarea name="memo" rows="3" maxlength="200"></textarea></label>
+    <input type="hidden" name="id">
+    <menu class="dlg__menu">
+      <button class="btn btn--danger" value="delete" formnovalidate hidden data-role="del">삭제</button>
+      <span class="spacer"></span>
+      <button class="btn" value="cancel" formnovalidate>취소</button>
+      <button class="btn btn--primary" value="save">저장</button>
+    </menu>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/app.js"></script>
+</body>
 </html>
